@@ -29,6 +29,11 @@ migrate_working_dir/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Generated code (Isar / freezed / json_serializable, etc.)
+# Re-generate locally with: dart run build_runner build --delete-conflicting-outputs
+**/*.g.dart
+**/*.freezed.dart
 .pub-cache/
 .pub/
 /build/
@@ -106,3 +111,9 @@ yarn.lock
 
 .claude/
 logs/
+
+# Local API reference (not committed)
+docs/api.yml
+
+# Local path overrides (e.g. lemonade_nexus_sdk from a lemonade-nexus checkout)
+pubspec_overrides.yaml

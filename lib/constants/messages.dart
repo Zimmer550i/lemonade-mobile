@@ -4,6 +4,8 @@ class AppMessages {
   // Error messages
   static const String noServerSelected = 'No server selected. Please select a server in settings.';
   static const String noModelSelected = 'Please select a model from the settings before chatting.';
+  static const String modelListSyncing =
+      'Still syncing the model list from the server — try again in a moment.';
   static const String noModelSelectedForImage = 'Please select a model from the settings before generating images.';
 
   // Image generation errors
@@ -82,10 +84,57 @@ class AppMessages {
   // Generic errors
   static String genericError(String error) => 'Error: $error';
 
+  // Error notices rendered inside assistant chat bubbles.
+  //
+  // Assistant messages are replayed to the model on later turns, so an error
+  // notice persisted as assistant text would pollute the context. There is no
+  // Isar schema slot to flag them, so notices are marked with an invisible
+  // Unicode character (INVISIBLE SEPARATOR) that the UI renders as nothing and
+  // the request builders strip via [stripErrorNotices].
+  static const String errorNoticeMarker = '\u2063';
+
+  /// Wrap a user-facing error message so it renders normally in the chat but
+  /// is recognizable (and strippable) when building model payloads.
+  static String errorNotice(String message) => '$errorNoticeMarker$message';
+
+  /// Appended to a partially-streamed reply when the connection drops mid-turn.
+  static final String streamInterruptedNotice =
+      errorNotice('⚠ The connection was interrupted — this reply may be incomplete.');
+
+  /// Remove any error-notice lines from [text] before sending it to the model.
+  static String stripErrorNotices(String text) {
+    if (!text.contains(errorNoticeMarker)) return text;
+    return text
+        .split('\n')
+        .where((line) => !line.trimLeft().startsWith(errorNoticeMarker))
+        .join('\n')
+        .trim();
+  }
+
   // Server testing
   static const String serverTestFailed = 'Failed to connect to server';
 
   // Chat history
   static String messagesCount(int count) => '$count messages';
   static String lastUpdated(DateTime date) => 'Last updated: ${date.toString().split(' ')[0]}';
+
+  // Transcription
+  static const String transcription = 'Transcription';
+  static const String transcriptionCopied = 'Transcription copied to clipboard';
+  static const String microphonePermissionRequired = 'Microphone permission is required for transcription.';
+  static const String noAudioModels = 'No audio transcription models detected on this server.';
+  static String transcriptionFailed(String error) => 'Transcription failed: $error';
+  static const String recordingStarted = 'Recording started...';
+  static const String processingTranscription = 'Processing transcription...';
+
+  // Model defaults
+  static const String modelDefaults = 'Model Defaults';
+  static const String modelDefaultsReset = 'All model defaults reset';
+  static const String settingsCopied = 'Settings copied';
+  static const String settingsPasted = 'Settings pasted to this chat';
+  static const String noSettingsToPaste = 'No settings to paste. Long-press a chat thread and select "Copy Settings" first.';
+
+  // Copy settings
+  static const String copySettings = 'Copy Settings';
+  static const String pasteSettings = 'Paste Settings';
 }

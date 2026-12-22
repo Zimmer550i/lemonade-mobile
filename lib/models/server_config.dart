@@ -1,3 +1,5 @@
+import '../api/url_utils.dart';
+
 class ServerConfig {
   final String baseUrl;
   final String? apiKey;
@@ -8,6 +10,15 @@ class ServerConfig {
     this.apiKey,
     required this.name,
   });
+
+  /// Returns the base URL normalized for API use.
+  /// Handles inputs like:
+  ///   http://host:8000           -> http://host:8000/api/v1
+  ///   http://host:8000/          -> http://host:8000/api/v1
+  ///   http://host:8000/v1        -> http://host:8000/v1 (kept as-is for external APIs)
+  ///   http://host:8000/api/v1    -> http://host:8000/api/v1
+  ///   http://host:8000/api/v1/   -> http://host:8000/api/v1
+  String get apiUrl => normalizeApiV1Base(baseUrl);
 
   Map<String, dynamic> toJson() {
     return {

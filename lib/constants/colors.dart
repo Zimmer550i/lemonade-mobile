@@ -82,6 +82,13 @@ class AppColors {
   static const capabilityVision = Colors.blue;
   static const capabilityImageGeneration = Colors.green;
   static const capabilityTextOnly = Colors.grey;
+  static const capabilityAudio = Colors.amber;
+
+  // ===== AUDIO / TRANSCRIPTION COLORS =====
+  static const recordingRed = Color(0xFFEF4444);
+  static const streamingGreen = Color(0xFF22C55E);
+  static const waveformPlayed = Color(0xFFFBBF24);    // amber-400
+  static const waveformUnplayed = Color(0xFF4B5563);   // gray-600
 
   // ===== UI ELEMENT COLORS =====
   static const hintText = Colors.grey;
@@ -90,7 +97,8 @@ class AppColors {
 
   // ===== BEACON DISCOVERY COLORS =====
   static const beaconActive = Color(0xFF22C55E); // Green pulse
-  static const beaconCardBackground = Color(0xFF1A2E1A); // Dark green tint
+  static const beaconCardBackgroundDark = Color(0xFF1A2E1A); // Dark green tint
+  static const beaconCardBackgroundLight = Color(0xFFE8F5E9); // Soft mint tint
   static const beaconNotification = Color(0xFF15803D); // Green notification bar
 
   // ===== SHADOW COLORS =====

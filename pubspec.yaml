@@ -1,7 +1,7 @@
 name: lemonade_mobile
 description: "A chat app for Lemonade AI servers with syntax highlighting and multi-server support"
 publish_to: 'none'
-version: 1.2.2+9
+version: 4.0.5+32
 
 environment:
   sdk: ^3.8.1
@@ -18,15 +18,20 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
-  # OpenAI API client
-  dart_openai: ^6.1.1
-
-
   # State management
   flutter_riverpod: ^2.0.0
 
   # Persistence
-  shared_preferences: ^2.0.0
+  shared_preferences: ^2.0.0          # legacy keys + simple scalar prefs
+  # Community fork of Isar 3 — the original Isar was abandoned in 2023
+  # before the Android 15 / Google Play 16KB page-size requirement, so
+  # `isar_flutter_libs` 3.1.0+1's prebuilt .so files fail the Play
+  # alignment check. `isar_community` is a same-API drop-in fork with
+  # 16KB-aligned binaries.
+  isar_community: ^3.3.0
+  isar_community_flutter_libs: ^3.3.0
+  flutter_secure_storage: ^9.0.0      # API keys / auth tokens
+  path: ^1.8.0
 
   # UUID generation
   uuid: ^4.0.0
@@ -47,12 +52,54 @@ dependencies:
 
   # HTTP client for direct API calls
   http: ^1.0.0
+  http_parser: ^4.0.0           # MediaType for multipart uploads
+  crypto: ^3.0.0                # sha256 for content-addressed attachments
+
+  # Image actions in the chat bubble fullscreen viewer.
+  share_plus: ^10.0.0    # cross-platform "Share…" sheet
+  gal: ^2.3.0            # save image to Photos / camera roll / Files
+
+  # Lemonade Nexus client SDK (Mesh mode): Dart API + the native library for
+  # iOS / Android. Builds take lemonade-nexus main as it is at build time
+  # (pubspec.lock is git-ignored); the native archives come from the release
+  # pinned in its native/manifest.json. Local development points this at a
+  # lemonade-nexus checkout in pubspec_overrides.yaml (git-ignored).
+  lemonade_nexus_sdk:
+    git:
+      url: https://github.com/lemonade-sdk/lemonade-nexus.git
+      ref: main
+      path: packages/lemonade_nexus_sdk
+
+  # Audio recording & playback
+  record: ^6.2.0
+  just_audio: ^0.9.39
+  mic_stream_recorder: ^1.1.2
+  # Native voice-processing IO unit (iOS) + audio session config.
+  audio_session: ^0.1.25
+  # Silero VAD via ONNX Runtime — replaces our amplitude-only end-of-speech
+  # detector with a model that distinguishes speech from background noise.
+  vad: ^0.0.5
+
+  # WebSocket client for realtime transcription
+  web_socket_channel: ^3.0.0
+  url_launcher: ^6.3.2
+
+  # Nexus AI Mobile redesign — typography (Inter Tight + IBM Plex Mono) and the
+  # design's inline SVG iconography.
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
 
   flutter_launcher_icons: ^0.13.1
+
+  # Isar code generation
+  isar_community_generator: ^3.3.0
+  build_runner: ^2.4.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -69,6 +116,11 @@ flutter:
 
   assets:
     - assets/lemonade_logo.png
+    - assets/lemonade_logo_512.png
+    # Inter Tight and IBM Plex Mono (SIL OFL 1.1), the files google_fonts
+    # would otherwise fetch from fonts.gstatic.com on first start. Bundled so
+    # the app never contacts Google and starts offline; see main.dart.
+    - assets/google_fonts/
 
 flutter_launcher_icons:
   android: "launcher_icon"
